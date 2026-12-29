@@ -25,7 +25,7 @@ export const botConfig = {
       {
         name: " ", // required by Discord API, not shown in the client
         state: "@msaic on discord",     // this is what people actually see
-        type: 2,               // Custom
+        type: 4,               // Custom
       },
     ],
   },
