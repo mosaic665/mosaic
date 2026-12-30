@@ -23,9 +23,9 @@ export const botConfig = {
     // 5 = Competing
     activities: [
       {
-        name: " ", // required by Discord API, not shown in the client
-        state: "@msaic on discord",     // this is what people actually see
-        type: 4,               // Custom
+        name: "@msaic on discord", // required by Discord API, not shown in the client
+        state: "discord.gg/****",     // this is what people actually see
+        type: 0,               // Custom
       },
     ],
   },
