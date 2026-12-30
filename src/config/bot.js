@@ -13,6 +13,137 @@ export const botConfig = {
     // Current online state shown on Discord.
     status: "dnd",
 
+    { 
+    import time
+from datetime import datetime
+from pypresence import Presence
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
+CLIENT_ID = "COLE_O_APPLICATION_ID_AQUI"
+INTERVALO = 15
+
+BOTOES = [
+    {"label": "Spotify", "url": "https://open.spotify.com/"%7D,
+    {"label": "Instagram", "url": "https://instagram.com/"%7D,
+]
+
+CENAS = [
+    {
+        "details": "low profile // {hora}",
+        "state": "no noise, just focus",
+        "large_image": "dark_01",
+        "large_text": "stillness.",
+        "small_image": "badge_01",
+        "small_text": "online",
+    },
+    {
+        "details": "late night session",
+        "state": "{sistema}",
+        "large_image": "dark_02",
+        "large_text": "00:00",
+        "small_image": "badge_02",
+        "small_text": "active",
+    },
+    {
+        "details": "less talk · more work",
+        "state": "session · {uptime}",
+        "large_image": "dark_03",
+        "large_text": "minimal.",
+        "small_image": "badge_01",
+        "small_text": "focused",
+    },
+    {
+        "details": "off the grid",
+        "state": "local time · {hora}",
+        "large_image": "dark_04",
+        "large_text": "monochrome",
+        "small_image": "badge_02",
+        "small_text": "dnd",
+    },
+]
+
+
+def formataruptime(inicio):
+    segundos = int(time.time() - inicio)
+    h, resto = divmod(segundos, 3600)
+    m,  = divmod(resto, 60)
+    return f"{h:02d}h {m:02d}m"
+
+
+def status_sistema(inicio):
+    if psutil:
+        cpu = int(psutil.cpu_percent(interval=None))
+        ram = int(psutil.virtual_memory().percent)
+        return f"cpu {cpu}% · ram {ram}%"
+    return f"uptime · {formatar_uptime(inicio)}"
+
+
+def conectar():
+    while True:
+        try:
+            rpc = Presence(CLIENT_ID)
+            rpc.connect()
+            return rpc
+        except Exception:
+            time.sleep(10)
+
+
+def main():
+    if psutil:
+        psutil.cpu_percent(interval=None)
+
+    rpc = conectar()
+    inicio = int(time.time())
+    i = 0
+
+    try:
+        while True:
+            cena = CENAS[i]
+            ctx = {
+                "hora": datetime.now().strftime("%H:%M"),
+                "uptime": formatar_uptime(inicio),
+                "sistema": status_sistema(inicio),
+            }
+
+            payload = {
+                "details": cena["details"].format(ctx),
+                "state": cena["state"].format(ctx),
+                "start": inicio,
+                "buttons": BOTOES,
+            }
+
+            for k in ("large_image", "large_text", "small_image", "small_text"):
+                if cena.get(k):
+                    payload[k] = cena[k]
+
+            try:
+                rpc.update(**payload)
+            except Exception:
+                try:
+                    rpc.close()
+                except Exception:
+                    pass
+                rpc = conectar()
+                continue
+
+            i = (i + 1) % len(CENAS)
+            time.sleep(INTERVALO)
+    except KeyboardInterrupt:
+        try:
+            rpc.clear()
+            rpc.close()
+        except Exception:
+            pass
+
+
+if name == "main":
+    main()
+}
+    
     // Activity lines shown under the bot name.
     // `type` number mapping from Discord:
     // 0 = Playing
